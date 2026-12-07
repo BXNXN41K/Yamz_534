@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MD22 Finder">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>MD22 Fault Finder</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--p:#151f31;--line:#30415c;--t:#edf3fb;--m:#9eafc6;--a:#70c1ff;--y:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 15px calc(22px + env(safe-area-inset-bottom))}
+header{padding:21px 2px 13px}h1{font-size:25px;margin:0 0 5px}header p{font-size:13px;color:var(--m);margin:0}
+input{width:100%;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--p);color:var(--t);font-size:17px}
+.search{position:sticky;top:0;background:var(--bg);padding:8px 0 10px;z-index:3}
+nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}.tab{white-space:nowrap;border:1px solid var(--line);background:var(--p);color:var(--m);border-radius:30px;padding:9px 13px}.tab.on{background:#183958;border-color:#397eb7;color:white}
+.card{background:var(--p);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0}
+.code{font:700 22px ui-monospace,monospace;color:var(--a)}.small{font-size:12px;color:var(--m)}h2{font-size:18px;margin:8px 0}p,li{line-height:1.45}ul,ol{padding-left:21px}
+.warn{color:var(--y)}.muted{color:var(--m)}.hidden{display:none}.empty{text-align:center;padding:25px;color:var(--m)}
+textarea{width:100%;min-height:110px;background:var(--p);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--t);font:14px ui-monospace,monospace}
+button.copy{background:#1d2b42;color:var(--t);border:1px solid var(--line);padding:9px 12px;border-radius:10px}
+footer{font-size:11px;color:var(--m);padding:18px 2px}
+</style></head>
+<body>
+<header><h1>MD22 Fault Finder</h1><p>ЯМЗ-534 · ЭБУ МД22 · UMG TLH 3507</p></header>
+<div class="search" id="search"><input id="q" placeholder="Поиск: SPN, FMI, код, слово…" autocomplete="off"></div>
+<nav><button class="tab on" data-page="codes">Коды</button><button class="tab" data-page="symptoms">Симптомы</button><button class="tab" data-page="procedure">Диагностика</button><button class="tab" data-page="sources">Источники</button></nav>
+<main id="codes"><div id="list"></div></main>
+<main id="symptoms" class="hidden">
+<div class="card"><h2>Нет связи с ЭБУ двигателя</h2><ol><li>Проверить АКБ и напряжение при прокрутке.</li><li>Проверить постоянное питание, питание после замка и массы ЭБУ по точной схеме данного жгута.</li><li>Проверить разрыватель и соединения под нагрузкой.</li><li>После проверки питания отдельно проверять диагностическую линию и CAN.</li></ol><p class="warn">Отсутствие связи сканера само по себе не доказывает неисправность CAN или ЭБУ.</p></div>
+<div class="card"><h2>Панель гаснет, стартер продолжает крутить</h2><p>Возможна просадка питания приборки или её отдельной цепи. Сравнить напряжение на АКБ и на питании панели в один момент прокрутки.</p></div>
+<div class="card"><h2>Стартер временами крутит медленно, после переключения разрывателя быстрее</h2><p>Проверить падение напряжения на силовых контактах разрывателя, клеммах АКБ, плюсовом кабеле и массе двигателя.</p></div>
+<div class="card"><h2>Моточасы после снятия питания откатываются</h2><p>Возможна потеря последнего сохранённого значения или проблема питания/памяти устройства учёта. Сначала установить, какой блок хранит моточасы.</p></div>
+</main>
+<main id="procedure" class="hidden">
+<div class="card"><h2>Порядок проверок</h2><ol><li>Измерить напряжение на клеммах АКБ при прокрутке.</li><li>Одновременно проверить питание приборной панели.</li><li>Измерить падение на замкнутой силовой паре разрывателя во время прокрутки.</li><li>Проверить падение на плюсовом кабеле АКБ—стартер и массе АКБ—двигатель.</li><li>Проверить питание и массу МД22 по подтверждённой схеме.</li><li>Затем проверять диагностическую линию и CAN отдельно.</li></ol><p class="warn">Не подавать 12 В на неизвестные контакты и не перемыкать силовые выводы разрывателя.</p></div>
+<div class="card"><h2>Полевые заметки</h2><textarea id="notes" placeholder="АКБ в покое:&#10;АКБ при прокрутке:&#10;Питание панели при прокрутке:&#10;Падение на разрывателе:&#10;Дата / температура / условия:"></textarea><p><button class="copy" onclick="copyNotes()">Скопировать заметки</button></p></div>
+</main>
+<main id="sources" class="hidden">
+<div class="card"><h2>Статус базы</h2><p>В справочнике разделены сведения по семейству ЯМЗ и сведения, подтверждённые именно для установленной версии МД22. Совпадение двигателя не гарантирует совпадение таблицы кодов.</p><p class="warn">База предварительная. Неподтверждённые коды не получают выдуманную расшифровку.</p></div>
+<div class="card"><h2>Источники для дальнейшей сверки</h2><ul><li><a href="https://acu.su/code/ymz/132.html">ACU — ЯМЗ-534/536, бортовая диагностика</a></li><li><a href="https://www.abit.spb.ru/diagnostics/askan-10/diagnosticheskie-pakety/">АБИТ — диагностические пакеты</a></li></ul></div>
+</main>
+<footer>Версия PWA 0.3 · После установки приложение открывается автономно. Новые таблицы кодов добавляются обновлением базы.</footer>
+<script>
+const db=[
+{spn:"520192",fmi:"3",name:"Ошибка аналого-цифрового преобразователя",detail:"В общей таблице ЯМЗ с бортовой диагностикой описана ошибка АЦП; FMI 3 означает напряжение выше допустимого.",check:"Проверить питание, массы, разъёмы и повторяемость ошибки. Не менять ЭБУ без подтверждения.",scope:"Общая таблица ЯМЗ; не подтверждено отдельно для UMG/МД22"},
+{spn:"190",fmi:"11",name:"Некорректный сигнал датчика частоты вращения коленвала",detail:"В общей таблице ЯМЗ SPN 190 связан с частотой вращения коленчатого вала.",check:"Проверить разъём, жгут, крепление датчика и сигнал по методике производителя.",scope:"Общая таблица ЯМЗ; требуется сверка с версией МД22"},
+{spn:"190",fmi:"12",name:"Нет сигнала датчика частоты вращения коленвала",detail:"В общей таблице ЯМЗ этот вариант связан с отсутствием сигнала датчика коленвала.",check:"Проверить датчик, разъём, проводку и сигнал при прокрутке.",scope:"Общая таблица ЯМЗ; требуется сверка с версией МД22"},
+{spn:"636",fmi:"12",name:"Нет сигнала датчика частоты вращения распредвала",detail:"В общей таблице ЯМЗ указан отсутствующий сигнал датчика распредвала.",check:"Проверить разъём, проводку и сигнал датчика по заводской методике.",scope:"Общая таблица ЯМЗ; требуется сверка с версией МД22"},
+{spn:"102",fmi:"4",name:"Давление наддува: напряжение ниже допустимого",detail:"В общей таблице ЯМЗ SPN 102 относится к датчику давления наддува; FMI 4 — напряжение ниже допустимого.",check:"Проверить разъём, жгут, опорное питание и массу датчика по схеме.",scope:"Общая таблица ЯМЗ; требуется сверка с версией МД22"},
+{spn:"102",fmi:"3",name:"Давление наддува: напряжение выше допустимого",detail:"В общей таблице ЯМЗ SPN 102 относится к датчику давления наддува; FMI 3 — напряжение выше допустимого.",check:"Проверить разъём, проводку, опорное питание и массу датчика.",scope:"Общая таблица ЯМЗ; требуется сверка с версией МД22"},
+{spn:"168",fmi:"4",name:"Напряжение питания ниже допустимого",detail:"Справочная таблица ЯМЗ содержит код низкого напряжения питания.",check:"Проверить АКБ под нагрузкой, клеммы, разрыватель, питание ЭБУ и массы. Сравнить напряжение на АКБ и блоке при прокрутке.",scope:"Сверить с версией ЭБУ и ПО"},
+{spn:"6031",fmi:"9",name:"Код со штатной панели UMG — расшифровка не подтверждена",detail:"Пользователь подтвердил отображение 6031 FMI 9. Надёжная расшифровка именно для установленной версии МД22/контроллера UMG пока не установлена.",check:"Сохранить фото и полную запись кода, включая адрес блока. Не трактовать 6031 как обычный SPN без таблицы производителя.",scope:"OEM-код/формат панели не установлен"}
+];
+const q=document.getElementById('q'),list=document.getElementById('list');
+function render(){const s=q.value.toLowerCase().trim();const rows=db.filter(x=>(x.spn+' '+x.fmi+' '+x.name+' '+x.detail+' '+x.scope).toLowerCase().includes(s));list.innerHTML=rows.length?rows.map(x=>`<article class="card"><div class="code">SPN ${x.spn} · FMI ${x.fmi}</div><h2>${x.name}</h2><p>${x.detail}</p><p><b>Что проверить:</b> ${x.check}</p><p class="small">${x.scope}</p></article>`).join(''):'<div class="empty">Совпадений нет.</div>'}
+q.addEventListener('input',render);render();
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));['codes','symptoms','procedure','sources'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.page));document.getElementById('search').classList.toggle('hidden',b.dataset.page!=='codes')});
+function copyNotes(){const t=document.getElementById('notes').value;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>alert('Скопировано')).catch(()=>alert(t));else alert(t)}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script></body></html>
